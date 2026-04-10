@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Personal Bank of Piyush — Statement{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+          <div class="h4 fw-bold mb-1">Statement</div>
+          <div class="text-secondary small">
+            Account: <span class="fw-semibold">{{ user }}</span> • Balance: <span class="fw-semibold">₹{{ "%.2f"|format(balance) }}</span>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-secondary" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+          <a class="btn btn-outline-primary" href="{{ pdf_url }}">Download PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+          <form method="get" action="{{ url_for('statement') }}" class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label small text-secondary mb-1">Start (YYYY-MM-DD)</label>
+              <input name="start" class="form-control" value="{{ filters.start }}" placeholder="2026-04-01" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small text-secondary mb-1">End (YYYY-MM-DD)</label>
+              <input name="end" class="form-control" value="{{ filters.end }}" placeholder="2026-04-30" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small text-secondary mb-1">Type</label>
+              <select name="type" class="form-select">
+                <option value="" {% if not filters.type %}selected{% endif %}>All</option>
+                <option value="deposit" {% if filters.type == 'deposit' %}selected{% endif %}>Deposit</option>
+                <option value="withdraw" {% if filters.type == 'withdraw' %}selected{% endif %}>Withdraw</option>
+                <option value="transfer_in" {% if filters.type == 'transfer_in' %}selected{% endif %}>Transfer in</option>
+                <option value="transfer_out" {% if filters.type == 'transfer_out' %}selected{% endif %}>Transfer out</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button class="btn btn-primary w-100">Apply</button>
+              <a class="btn btn-outline-secondary w-100" href="{{ url_for('statement') }}">Reset</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Timestamp (UTC)</th>
+                  <th>Type</th>
+                  <th class="text-end pe-4">Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if rows|length == 0 %}
+                  <tr>
+                    <td colspan="3" class="py-5 text-center text-secondary">No transactions in this range.</td>
+                  </tr>
+                {% else %}
+                  {% for tx in rows %}
+                    {% set is_credit = (tx.amount|float) >= 0 %}
+                    <tr>
+                      <td class="ps-4">{{ tx.ts.replace("T"," ").replace("Z","") }}</td>
+                      <td class="text-capitalize">
+                        <span class="badge rounded-pill {{ 'text-bg-success-subtle text-success-emphasis' if is_credit else 'text-bg-danger-subtle text-danger-emphasis' }}">
+                          {{ tx.type }}
+                        </span>
+                        {% if tx.counterparty %}
+                          <span class="ms-2 small text-secondary">
+                            {% if tx.type == "transfer_out" %}to{% elif tx.type == "transfer_in" %}from{% else %}with{% endif %}
+                            <span class="fw-semibold">{{ tx.counterparty }}</span>
+                          </span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end pe-4 fw-semibold {{ 'text-success' if is_credit else 'text-danger' }}">
+                        {{ "+" if is_credit else "" }}{{ "%.2f"|format(tx.amount|float) }}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

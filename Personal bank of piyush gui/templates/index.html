@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Personal Bank of Piyush — Home{% endblock %}
+
+{% block content %}
+  <div class="hero p-4 p-md-5 rounded-4 shadow-sm overflow-hidden">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <div class="eyebrow mb-2">Secure • Simple • Fast</div>
+        <h1 class="display-6 fw-bold mb-3">Personal banking, made simple</h1>
+        <p class="lead text-secondary mb-4">
+          Welcome to <span class="fw-semibold">Personal Bank of Piyush</span>.
+          Create an account, log in with your 4‑digit PIN, deposit or withdraw, track transactions,
+          and export statements as PDF.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary btn-lg" href="{{ url_for('register_get') }}">Create an account</a>
+          <a class="btn btn-outline-primary btn-lg" href="{{ url_for('login_get') }}">Login</a>
+        </div>
+        <div class="mt-4 d-flex flex-wrap gap-2">
+          <span class="chip">PIN hashing</span>
+          <span class="chip">SQLite ledger</span>
+          <span class="chip">PDF export</span>
+          <span class="chip">Matplotlib graph</span>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card card-glass shadow-sm border-0 rounded-4">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-secondary small">Sample balance</div>
+                <div class="fs-2 fw-bold">₹12,480.50</div>
+              </div>
+              <div class="badge text-bg-success-subtle text-success-emphasis px-3 py-2 rounded-pill">
+                +₹1,250 today
+              </div>
+            </div>
+            <hr class="my-4">
+            <div class="vstack gap-2">
+              <div class="tx-row">
+                <div class="tx-dot bg-success"></div>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold">Deposit</div>
+                  <div class="small text-secondary">Just now</div>
+                </div>
+                <div class="fw-semibold text-success">+₹1,250</div>
+              </div>
+              <div class="tx-row">
+                <div class="tx-dot bg-danger"></div>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold">Withdraw</div>
+                  <div class="small text-secondary">Yesterday</div>
+                </div>
+                <div class="fw-semibold text-danger">-₹300</div>
+              </div>
+              <div class="tx-row">
+                <div class="tx-dot bg-success"></div>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold">Deposit</div>
+                  <div class="small text-secondary">2 days ago</div>
+                </div>
+                <div class="fw-semibold text-success">+₹2,000</div>
+              </div>
+            </div>
+            <div class="mt-4 small text-secondary">
+              This is a demo UI preview. Your real data appears after login.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

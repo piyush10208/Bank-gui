@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Personal Bank of Piyush — Login{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4 p-md-5">
+          <h2 class="h4 fw-bold mb-2">Welcome back</h2>
+          <p class="text-secondary mb-4">Log in with your username and 4‑digit PIN.</p>
+
+          <form method="post" action="{{ url_for('login_post') }}" class="vstack gap-3">
+            <div>
+              <label class="form-label">Username</label>
+              <input name="username" class="form-control form-control-lg" autocomplete="username" required />
+            </div>
+            <div>
+              <label class="form-label">PIN</label>
+              <input name="pin" class="form-control form-control-lg" inputmode="numeric" maxlength="4" minlength="4" autocomplete="current-password" required />
+              <div class="form-text">Use exactly 4 digits.</div>
+            </div>
+            <button class="btn btn-primary btn-lg">Login</button>
+          </form>
+
+          <div class="mt-4 text-secondary">
+            New here? <a href="{{ url_for('register_get') }}">Create an account</a>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

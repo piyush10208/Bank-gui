@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-bs-theme="{{ theme or 'light' }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Personal Bank of Piyush{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark nav-glass sticky-top">
+      <div class="container">
+        <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+          <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Personal Bank of Piyush" class="brand-logo" />
+          <span>Personal Bank of Piyush</span>
+        </a>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <form method="post" action="{{ url_for('set_theme') }}" class="d-flex align-items-center me-2">
+            <input type="hidden" name="theme" value="{{ 'dark' if (theme or 'light') == 'light' else 'light' }}" />
+            <button class="btn btn-sm btn-outline-light" type="submit" id="themeToggleBtn">
+              {{ 'Dark' if (theme or 'light') == 'light' else 'Light' }} mode
+            </button>
+          </form>
+          {% if session.get('user') %}
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('history') }}">Full history</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('statement') }}">Statement</a>
+            <span class="badge rounded-pill text-bg-light text-dark-subtle me-1">
+              Signed in as <span class="text-dark fw-semibold">{{ session.get('user') }}</span>
+            </span>
+            <form method="post" action="{{ url_for('logout') }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-light">Logout</button>
+            </form>
+          {% else %}
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('login_get') }}">Login</a>
+            <a class="btn btn-sm btn-light" href="{{ url_for('register_get') }}">Create account</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-3">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container pb-4">
+      <div class="text-center small text-secondary">
+        Built with Flask • Local demo app
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function () {
+        // Persist theme per browser. Server session uses the last posted theme as fallback.
+        const stored = localStorage.getItem("pbop_theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.setAttribute("data-bs-theme", stored);
+        }
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) {
+          btn.addEventListener("click", function () {
+            const current = document.documentElement.getAttribute("data-bs-theme") || "light";
+            const next = current === "light" ? "dark" : "light";
+            localStorage.setItem("pbop_theme", next);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
+
